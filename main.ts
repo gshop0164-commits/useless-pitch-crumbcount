@@ -16,10 +16,19 @@ const PUNCH =
 // investor ask that admits the product's only achievement is scale.
 const LINE = `${SETUP} ${PUNCH}`;
 
-// The gate allows 1 to 200 characters; refuse to write an entry that
-// would be invalid rather than shipping a line the scorer rejects.
-if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
-  throw new Error(`entry is ${LINE.length} characters, outside the 1-200 gate`);
+// The gate allows 1 to 200 characters on a single line; refuse to
+// write an entry that would be invalid rather than shipping a line
+// the scorer rejects. Newlines are rejected too: the entry must be
+// exactly one line, and a stray line break would split the pitch.
+if (
+  LINE.length < 1 ||
+  LINE.length > 200 ||
+  LINE.trim().length === 0 ||
+  LINE.includes("\n")
+) {
+  throw new Error(
+    `entry is ${LINE.length} characters or not a single line, outside the 1-200 single-line gate`,
+  );
 }
 
 mkdirSync("/output", { recursive: true });
